@@ -14,6 +14,7 @@ import {
   STALE_AFTER_MS,
   loadApproved,
   OVERRIDE_MARKER,
+  commandTouchesApprove,
 } from "../lib.mjs";
 import { sampleTable, sampleCatalog } from "./helpers.mjs";
 
@@ -146,6 +147,22 @@ describe("superseded matching", () => {
   it("recognizes the override marker", () => {
     assert.ok(OVERRIDE_MARKER.test("please use [model-override: user asked for 4.6]"));
     assert.equal(OVERRIDE_MARKER.test("no marker"), false);
+  });
+});
+
+describe("commandTouchesApprove", () => {
+  it("detects invoking the script, not mentioning it", () => {
+    assert.equal(commandTouchesApprove("node routing/approve.mjs"), true);
+    assert.equal(
+      commandTouchesApprove('node "C:\\x\\routing\\approve.mjs" --publish .'),
+      true
+    );
+    assert.equal(
+      commandTouchesApprove(
+        'gh pr create --body "node routing/approve.mjs --publish ."'
+      ),
+      false
+    );
   });
 });
 

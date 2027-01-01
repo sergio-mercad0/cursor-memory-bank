@@ -381,7 +381,27 @@ export function pathTouchesApproved(filePath, approvedPath) {
 }
 
 export function commandTouchesApprove(command) {
-  return Boolean(command) && /approve\.mjs\b/i.test(command);
+  if (!command) return false;
+  const tokens = [];
+  const re = /"([^"]*)"|'([^']*)'|(\S+)/g;
+  let m;
+  while ((m = re.exec(String(command).replace(/\r/g, "")))) {
+    tokens.push(m[1] || m[2] || m[3]);
+  }
+  if (!tokens.length) return false;
+  let i = 0;
+  while (
+    i < tokens.length &&
+    (/^[A-Za-z_][\w]*=/.test(tokens[i]) || tokens[i] === "&")
+  ) {
+    i += 1;
+  }
+  const cmd = tokens[i] || "";
+  const isNode = /(^|[\\/])node(\.exe)?$/i.test(cmd);
+  if (!isNode) return false;
+  return tokens
+    .slice(i + 1)
+    .some((t) => /(?:^|[\\/])approve\.mjs$/i.test(String(t).replace(/\\/g, "/")));
 }
 
 export function isBlankOrInherit(slug) {

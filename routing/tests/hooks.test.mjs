@@ -140,11 +140,25 @@ describe("guard-approval.mjs", () => {
       "guard-approval.mjs",
       {
         hook_event_name: "beforeShellExecution",
-        command: 'node routing/approve.mjs --publish .',
+        command: "node routing/approve.mjs --publish .",
       },
       h.env
     );
     assert.equal(json.permission, "deny");
+  });
+
+  it("allows commands that only mention approve.mjs in a message", () => {
+    const h = makeHarness();
+    const { json } = runHook(
+      "guard-approval.mjs",
+      {
+        hook_event_name: "beforeShellExecution",
+        command:
+          'gh pr create --body "Authorize with node routing/approve.mjs --publish ."',
+      },
+      h.env
+    );
+    assert.equal(json.permission, "allow");
   });
 
   it("denies Write to approved.json", () => {
