@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "notes": "Draft first table from the shared-model-routing plan. Not live until a human types APPROVE.",
+  "roles": {
+    "BUILDER": {
+      "slugs": [
+        "grok-4.7-medium",
+        "composer-2.5"
+      ]
+    },
+    "ARCHITECT": {
+      "slugs": [
+        "grok-4.7-high",
+        "claude-opus-5-6-high"
+      ]
+    },
+    "DEEP": {
+      "slugs": [
+        "claude-opus-5-6-high",
+        "grok-4.7-xhigh"
+      ]
+    },
+    "SCRIBE": {
+      "slugs": [
+        "composer-2.5",
+        "grok-4.7-low"
+      ]
+    },
+    "OPERATOR": {
+      "slugs": [
+        "composer-2.5",
+        "grok-4.7-low"
+      ]
+    },
+    "BULK": {
+      "slugs": [
+        "composer-2.5",
+        "grok-4.7-low"
+      ]
+    }
+  },
+  "claudeCode": {
+    "ARCHITECT": [
+      "Fable",
+      "Opus"
+    ],
+    "DEEP": [
+      "Opus",
+      "Fable"
+    ],
+    "BUILDER": [
+      "Opus",
+      "Sonnet"
+    ],
+    "OPERATOR": [
+      "Sonnet",
+      "Opus"
+    ],
+    "SCRIBE": [
+      "Sonnet",
+      "Haiku"
+    ],
+    "BULK": [
+      "Sonnet",
+      "Haiku"
+    ]
+  },
+  "superseded": [
+    {
+      "prefix": "cursor-grok-4.6",
+      "replacement": "grok-4.7-medium",
+      "roleHint": "BUILDER"
+    },
+    {
+      "prefix": "cursor-grok-4.5",
+      "replacement": "grok-4.7-medium",
+      "roleHint": "BUILDER"
+    },
+    {
+      "prefix": "grok-4.6",
+      "replacement": "grok-4.7-medium",
+      "roleHint": "BUILDER"
+    },
+    {
+      "prefix": "claude-opus-5-5",
+      "replacement": "claude-opus-5-6-high",
+      "roleHint": "DEEP"
+    },
+    {
+      "prefix": "claude-opus-5-thinking",
+      "replacement": "claude-opus-5-6-high",
+      "roleHint": "DEEP"
+    },
+    {
+      "prefix": "claude-opus-4",
+      "replacement": "claude-opus-5-6-high",
+      "roleHint": "DEEP"
+    },
+    {
+      "prefix": "claude-sonnet-5",
+      "replacement": "claude-opus-5-6-high",
+      "roleHint": "DEEP"
+    },
+    {
+      "prefix": "claude-fable-",
+      "replacement": "claude-opus-5-6-high",
+      "roleHint": "DEEP"
+    },
+    {
+      "prefix": "gpt-5.6-terra",
+      "replacement": "composer-2.5",
+      "roleHint": "SCRIBE"
+    },
+    {
+      "prefix": "gpt-5.6-luna",
+      "replacement": "composer-2.5",
+      "roleHint": "BULK"
+    },
+    {
+      "prefix": "gpt-5.6-sol",
+      "replacement": "composer-2.5",
+      "roleHint": "OPERATOR"
+    }
+  ],
+  "catalogIdsAtApproval": [
+    "auto-smart",
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-opus-5-6",
+    "claude-sonnet-5-5",
+    "claude-sonnet-5-6",
+    "composer-2.5",
+    "deepseek-v41-flash-1017",
+    "gemini-3.8-flash",
+    "gemini-4-argon",
+    "gemini-4-carbon",
+    "gemini-4-hydrogen",
+    "gemini-4-neon",
+    "gemini-helium",
+    "glm-5.2",
+    "glm-5p3",
+    "glm-5p3-flash",
+    "gpt-5.3-codex",
+    "gpt-5.5",
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-sol",
+    "gpt-6.1-terra",
+    "gpt-6.2-sol",
+    "grok-4.6",
+    "grok-4.7",
+    "kimi-k2.7-code",
+    "kimi-k3"
+  ],
+  "approvedAt": "2027-01-01T19:44:47.778Z",
+  "approvedBy": "user"
+}
