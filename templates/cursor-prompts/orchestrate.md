@@ -20,7 +20,10 @@ Preflight, in this order:
    .cursor/skills/orchestrate-epic/plan-template.md if any were stripped.
 3. Confirm no other orchestrator is active on this clone. Untracked files you did not create are NOT
    yours — leave them alone.
-4. Read docs/MODEL_ROUTING.md once and resolve each role against the live Task-tool model list.
+4. Use the shared routing table from session context (or ~/.cursor/model-routing/approved.json).
+   Resolve each role to the first approved slug that is on the live Task-tool list. Do not use a
+   per-repo prefix ladder. If the table is missing or stale, prompt reassess-models and keep the last
+   approved slugs until the user authorizes a replacement.
 
 Contract:
 - You never edit a source file, run a build, or open a PR yourself. One fresh subagent per workstream.

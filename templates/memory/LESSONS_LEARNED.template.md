@@ -190,8 +190,8 @@ cause ("appeared in N of M sessions") — see guides/RETROSPECTIVE.md.
 **Date:** <seed>
 **Problem:** Plan files and the orchestration skill named specific model versions. Within two months four of them were retired and were still being dispatched — silently falling back or failing.
 **Root Cause:** Model lineups turn over every few weeks; plan files and skills are durable.
-**Solution:** Route by **role** (`docs/MODEL_ROUTING.md`), resolve to a live slug at dispatch time, and log the resolved slug in `TASK_LOG.md`.
-**Prevention:** Never write a model version into anything under `.cursor/`. A slug table that lived in four files drifted in all four.
+**Solution:** Route by **role** (`docs/MODEL_ROUTING.md`). Exact slugs come from one user-approved table shared across repos (`~/.cursor/model-routing/approved.json`). Log the resolved slug in `TASK_LOG.md`.
+**Prevention:** Never write a model version into anything under `.cursor/`. Never copy a family-prefix ladder into a repo — that hid newer models and left every clone in its own snapshot.
 
 ---
 

@@ -36,7 +36,7 @@ The enforceable protocol lives in `.cursorrules`; this file is the map.
     └── TASK_LOG.md              # Progress; one line per workstream with the resolved model
 ```
 
-Also part of the protocol but outside `.cursor/`: `docs/MODEL_ROUTING.md` (model roles — single source of truth)
+Also part of the protocol but outside `.cursor/`: `docs/MODEL_ROUTING.md` (model roles; slugs come from the shared approved table)
 and `.github/workflows/ci.yml` (the authoritative quality gate).
 
 ---
@@ -137,7 +137,7 @@ The ordinal resets in each phase (`WS 1.1, 1.2 | 2.1, 2.2, 2.3 | 3.1`). Examples
 ### Periodic Review
 
 - **Every Epic closeout:** run a transcript retrospective (`guides/RETROSPECTIVE.md` in the framework) and turn recurring friction into rules.
-- **Monthly:** consolidate `LESSONS_LEARNED.md`; check `docs/MODEL_ROUTING.md` prefix patterns against the live model list.
+- **Monthly:** consolidate `LESSONS_LEARNED.md`. If session context says the routing table is stale, run `reassess-models` and wait for user authorization — do not edit slugs in this repo.
 - **Quarterly:** validate `DECISION_LOG.md` decisions still hold.
 
 ---

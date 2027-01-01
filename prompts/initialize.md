@@ -74,11 +74,21 @@ First confirm you are on a feature branch (`git branch --show-current`); if on `
     ├── CURRENT_OBJECTIVE.md     # Current session goal
     └── TASK_LOG.md              # Progress tracking
 
-docs/MODEL_ROUTING.md            # from templates/docs/MODEL_ROUTING.md — review ladders against the live model list
+docs/MODEL_ROUTING.md            # from templates/docs/MODEL_ROUTING.md — roles only; slugs come from the shared table
 ```
 
 Only add `.cursor/rules/pr-artifact-verify.mdc` and `.github/workflows/ci.yml` (from `templates/ci/ci.example.yml`)
 if the project ships an installable artifact / has no CI yet. Fill every `<placeholder>` command.
+
+**Shared model routing (do this before filling files):**
+
+1. Confirm `~/.cursor/hooks/model-routing/` exists (user-level installer from cursor-memory-bank
+   `routing/install.mjs`). If it is missing, run the installer from the framework clone; do not copy
+   a slug table into this repo.
+2. Confirm `~/.cursor/model-routing/approved.json` exists. If it is missing or session context says
+   the table is stale, run the `reassess-models` skill and **stop for the user to authorize** in an
+   external terminal. Do not write `approved.json` yourself.
+3. Copy `templates/docs/MODEL_ROUTING.md` as-is. Do not add family ladders or prefix patterns.
 
 ---
 
@@ -217,7 +227,7 @@ After the Memory Bank is initialized:
 The Memory Bank is successfully initialized when:
 
 - [ ] All 8 memory / active_sprint files exist, plus `plans/`, `rules/environment.mdc`, `rules/orchestrator-ready-plans.mdc`, `skills/orchestrate-epic/`, `prompts/`
-- [ ] `docs/MODEL_ROUTING.md` exists and its ladders were reviewed against the live model list
+- [ ] `docs/MODEL_ROUTING.md` exists (roles only; no slug table) and the machine-wide installer + approved table were checked; a stale/missing table triggered `reassess-models` and stopped for user authorization
 - [ ] TECH_STACK.md accurately reflects dependencies (and the capability tier, if any)
 - [ ] ARCHITECTURE.md has a system diagram
 - [ ] PROJECT_BRIEF.md defines scope and future capabilities

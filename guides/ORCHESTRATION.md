@@ -108,8 +108,9 @@ Even a well-behaved orchestrator accumulates. Rules that keep it lean:
 ### 2.6 Route models by role
 
 Plans name a role (`BUILDER`, `ARCHITECT`, `SCRIBE`, `DEEP`, `OPERATOR`, `BULK`), never a model slug.
-The orchestrator resolves the role against the live model list at dispatch time and **records the
-resolved slug** in `TASK_LOG.md`. Full logic: `templates/docs/MODEL_ROUTING.md`.
+The orchestrator resolves the role against the **shared approved table** (injected at session start;
+on disk at `~/.cursor/model-routing/approved.json`) and **records the resolved slug** in
+`TASK_LOG.md`. Role policy: `templates/docs/MODEL_ROUTING.md`. Installer: `routing/README.md`.
 
 ### 2.7 Relayed approval
 
@@ -192,7 +193,7 @@ fixed. When a per-plan override recurs, it is the skill that is wrong.
 
 1. Copy `templates/cursor-rules/orchestrator-ready-plans.template.mdc` → `.cursor/rules/orchestrator-ready-plans.mdc`.
 2. Copy `templates/cursor-skills/orchestrate-epic/` → `.cursor/skills/orchestrate-epic/`; replace `<Project Name>` in the dispatch prompt.
-3. Copy `templates/docs/MODEL_ROUTING.md` → `docs/MODEL_ROUTING.md`; review the ladders and prefix table against your editor's current model list.
+3. Copy `templates/docs/MODEL_ROUTING.md` → `docs/MODEL_ROUTING.md` as-is (roles only). Once per machine run `node routing/install.mjs` from this repo; authorize slugs with `reassess-models` + `approve.mjs`, never by editing a per-repo ladder.
 4. Copy `templates/cursor-prompts/*.md` → `.cursor/prompts/`.
 5. Re-plan (or backfill) your current plan with the metadata contract.
 6. Start an orchestrator chat from `.cursor/prompts/orchestrate.md`.

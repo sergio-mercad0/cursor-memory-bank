@@ -33,9 +33,9 @@ Rules:
 - Valid `model_role` values: `BUILDER`, `ARCHITECT`, `SCRIBE`, `DEEP`, `OPERATOR`, `BULK`.
   **Never write a model name or version into a plan** — model lineups turn over every few weeks and
   pinned slugs go stale silently. The orchestrator resolves the role to a live slug at dispatch time.
-  Role definitions, family ladders, and the resolution procedure live in `docs/MODEL_ROUTING.md`,
-  which is the single source of truth; do not restate them in a plan. An optional `model` field
-  exists to pin one specific slug, but it needs a stated reason.
+  Role definitions live in `docs/MODEL_ROUTING.md`; exact slugs live in the shared approved table.
+  Do not restate either in a plan. An optional `model` field exists to pin one specific slug, but it
+  needs a stated reason and is blocked if that slug has been superseded.
 - Workstreams are numbered `<phase>.<ordinal>`; the ordinal resets to 1 in each phase. Todo IDs
   follow `e{epic}-ws{phase}.{ordinal}-{shortname}`.
 - Cursor's Plan mode may write the plan **outside the repository** and may **strip custom frontmatter
