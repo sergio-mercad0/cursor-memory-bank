@@ -2,7 +2,7 @@
 
 Get the Memory Bank running in your project in 10 minutes.
 
-**Version:** 3.0
+**Version:** 3.1
 
 ---
 
@@ -120,7 +120,7 @@ Edit each file, replacing `<placeholders>` with your project's information:
 4. **PRODUCT_ROADMAP.md** — planned work, as Epics → Phases → Workstreams
 5. **DECISION_LOG.md** — at least 1–2 key decisions (adopting this protocol is `ADR-001`)
 6. **LESSONS_LEARNED.md** — keep the seeded Process lessons that apply; add known gotchas
-7. **docs/MODEL_ROUTING.md** — review the example ladders and prefix patterns against your editor's live model list
+7. **docs/MODEL_ROUTING.md** — copy as-is (roles only). Run `node routing/install.mjs` once per machine; do not add slugs to this file
 8. **.cursor/skills/orchestrate-epic/SKILL.md** — replace `<Project Name>` in the dispatch prompt
 9. **.cursor/rules/environment.mdc** — prune to your shell
 
@@ -235,7 +235,7 @@ The agent should:
 ### A model slug "does not exist"
 
 **Cause:** A plan or skill pinned a model version that was retired
-**Fix:** Replace it with a `model_role`; see `docs/MODEL_ROUTING.md` "Legacy pins never fail"
+**Fix:** Replace it with a `model_role` and dispatch from the shared approved table; see `docs/MODEL_ROUTING.md` "Legacy pins never fail"
 
 ---
 

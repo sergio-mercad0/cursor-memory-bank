@@ -46,7 +46,7 @@ The **Memory Bank** is a structured `.cursor/` directory that gives your AI agen
 └── active_sprint/               # Short-term state
     ├── CURRENT_OBJECTIVE.md     # Current session goal
     └── TASK_LOG.md              # Progress; one line per workstream with the model that ran
-docs/MODEL_ROUTING.md            # Model roles — single source of truth (v3.0)
+docs/MODEL_ROUTING.md            # Model roles (slugs live in the shared approved table)
 ```
 
 Combined with `.cursorrules` protocols, the agent:
@@ -71,7 +71,7 @@ tuning. Every addition traces to a measured failure; the method is written up in
 | **Orchestrated execution** — plans carry `phase` / `run_as` / `model_role` / `exit_gates` / `heavy`; the `orchestrate-epic` skill dispatches one fresh subagent per workstream | One agent driving a whole Epic runs out of context; the manual "fresh chat per workstream" ritual worked but was tedious and lossy |
 | **Phase grouping** — `WS <phase>.<ordinal>`, human checkpoint and a fresh orchestrator chat at every boundary | Phases are context boundaries, not just groupings |
 | **"`run_as` routes the gate; `heavy` absorbs the tokens"** | Conflating "needs a human" with "parent does it" was the #1 cause of orchestrator exhaustion |
-| **Model routing by role** (`docs/MODEL_ROUTING.md`) — six roles, resolved to live slugs at dispatch, resolved slug logged | Four pinned model slugs went stale in two months and kept being dispatched |
+| **Model routing by role** (`docs/MODEL_ROUTING.md`) — six roles; slugs come from one user-approved table shared across repos | Four pinned slugs went stale, then each repo froze its own ladder |
 | **Branch strategy + mandatory Epic closeout PR** with a fixed body template; push is part of closeout | A roadmap ✅ with nothing on the remote misled the next agent for weeks |
 | **Environment rule file** (`.cursor/rules/environment.mdc`, always applied) | Prose reminders did not stop the same failed shell command recurring once per session for months |
 | **PR artifact ritual** — build, attach, verify on target, prove the installed artifact matches | Hours lost debugging a stale install |
@@ -125,7 +125,7 @@ See [CHANGELOG.md](CHANGELOG.md) for full details.
    (PowerShell equivalents are in `QUICKSTART.md`.)
 
 2. Rename `.template.md` files to `.md` and fill in the content; prune `environment.mdc` to your shell;
-   review `docs/MODEL_ROUTING.md` ladders against your editor's live model list
+   copy `docs/MODEL_ROUTING.md` as-is (roles only). Install `routing/install.mjs` once per machine; do not copy slugs into the repo
 
 3. Add Memory Bank protocols to your `.cursorrules`, fill §02/§03, and replace the gate placeholders in §4.5:
    ```bash
@@ -238,12 +238,13 @@ cursor-memory-bank/
 │   │   └── orchestrate-epic/ # SKILL.md + plan-template.md (v3.0)
 │   ├── cursor-prompts/       # orchestrate.md, handoff.md (v3.0)
 │   ├── docs/
-│   │   └── MODEL_ROUTING.md  # Model roles — single source of truth (v3.0)
+│   │   └── MODEL_ROUTING.md  # Model roles (shared table holds slugs)
 │   ├── ci/
 │   │   └── ci.example.yml    # Quality-gate workflow skeleton (v3.0)
 │   └── tests/
 │       ├── conftest.py       # pytest-bdd boilerplate (optional variant)
 │       └── sample.feature    # Gherkin example (optional variant)
+├── routing/                  # Shared, user-approved model table (v3.1)
 ├── guides/
 │   ├── ORCHESTRATION.md      # Plan-as-job-queue, phases, context economy (v3.0)
 │   ├── RETROSPECTIVE.md      # Tune the protocol from your transcripts (v3.0)
@@ -344,8 +345,8 @@ the model roles are what make multi-phase Epics survivable; adopt them when a si
 
 ### Q: Which models should I use?
 
-Pick by **role**, not by name: `docs/MODEL_ROUTING.md` defines six roles and a resolution procedure
-that survives model lineup changes. Never write a model version into a plan or skill.
+Pick by **role**, not by name: `docs/MODEL_ROUTING.md` defines six roles. Exact slugs come from the
+shared approved table (`routing/README.md`). Never write a model version into a plan or skill.
 
 ### Q: Can I use this without the testing framework?
 

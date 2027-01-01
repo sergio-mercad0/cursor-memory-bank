@@ -63,7 +63,7 @@ Each finding maps to exactly one place. Resist adding it to a prompt.
 | A tool call that fails the same way in many sessions | `.cursor/rules/environment.mdc` (always applied) |
 | A step agents skip (push, PR, prove the artifact) | `.cursorrules` §1.4 checklist — as a checkbox, not prose |
 | A judgement the parent kept making inline (builds, debugging) | The skill's context-economy rules; `heavy: true` on the workstream type |
-| A dead model slug | Delete it. Route by role (`docs/MODEL_ROUTING.md`). |
+| A dead model slug | Delete it. Route by role (`docs/MODEL_ROUTING.md`) using the shared approved table. |
 | A collision between concurrent agents | Branch strategy (§1.2.1) + plan file ownership |
 | A one-off debugging win | `LESSONS_LEARNED.md` |
 | A process choice (testing policy, tier, orchestration contract) | `DECISION_LOG.md` as an ADR |

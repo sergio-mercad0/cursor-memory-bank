@@ -327,7 +327,8 @@ dispatch time and **records the resolved slug** in `TASK_LOG.md` so the routing 
 | `BULK` | High-volume mechanical passes |
 
 Selection rule: **pick on cost-of-being-wrong, not task difficulty.** Escalate only after a failure.
-Ladders, resolution procedure, and never-do list: `docs/MODEL_ROUTING.md` (single source of truth — do not restate).
+Role definitions: `docs/MODEL_ROUTING.md`. Exact slugs: the shared approved table injected at session
+start (`~/.cursor/model-routing/approved.json`). Do not restate slugs or family ladders here.
 
 ---
 

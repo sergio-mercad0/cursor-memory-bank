@@ -17,7 +17,7 @@ Three things are customized on every project, whatever the stack:
 | --- | --- | --- |
 | Gate commands | `.cursorrules` §4.5 and every `exit_gates` list | Replace `<typecheck>`, `<test>`, `<lint>`, `<format:check>` with real commands |
 | Environment quirks | `.cursor/rules/environment.mdc` | Keep only the sections that apply to the development machine's shell |
-| Model roles | `docs/MODEL_ROUTING.md` §2–3 | Review the example ladders and prefix patterns against the editor's current model list |
+| Model roles | `docs/MODEL_ROUTING.md` | Roles and policy only. Slugs come from the machine-wide approved table; do not fork a ladder into the repo |
 
 ---
 
@@ -299,7 +299,7 @@ Replace the PowerShell items in `environment.mdc` with the bash/zsh block at the
 - [ ] Copy `templates/cursor-rules/environment.template.mdc` → `.cursor/rules/environment.mdc` and prune to your shell
 - [ ] Copy `orchestrator-ready-plans.template.mdc` → `.cursor/rules/`; `pr-artifact-verify.template.mdc` only if you ship an artifact
 - [ ] Copy `templates/cursor-skills/orchestrate-epic/` → `.cursor/skills/`; replace `<Project Name>` in the dispatch prompt
-- [ ] Copy `templates/docs/MODEL_ROUTING.md` → `docs/`; review ladders and prefix patterns against the live model list
+- [ ] Copy `templates/docs/MODEL_ROUTING.md` → `docs/` as-is; confirm `routing/install.mjs` has been run on this machine
 - [ ] Copy `templates/cursor-prompts/*.md` → `.cursor/prompts/`
 - [ ] Copy `templates/ci/ci.example.yml` → `.github/workflows/ci.yml`; fill the commands; leave it advisory until it has gone green once
 - [ ] Set the capability `Tier` in `TECH_STACK.md` if the stack has optional layers (auth, sync, payments)

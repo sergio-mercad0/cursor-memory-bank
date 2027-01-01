@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [3.1.0] - 2026-12-31
+
+### Shared, user-approved model routing
+
+Per-repo copies of `MODEL_ROUTING.md` each froze their own family-prefix ladder. Matching Grok as
+`cursor-grok-*` hid `grok-4.7-*`, and authorizing a better table in one repo did not update the others.
+
+- `routing/` — library, sessionStart / Task / approval hooks, `propose.mjs`, `approve.mjs` (TTY +
+  `APPROVE` only), installer, `reassess-models` skill, and `node --test` coverage.
+- Live state is `~/.cursor/model-routing/approved.json` (one per machine). A published copy lives at
+  `routing/published/approved.json` after the user authorizes it.
+- Stale means the local catalog IDs changed, an approved slug disappeared, or 30 days passed. Stale
+  does not mean "switch models"; the last approved table stays in force until the user types `APPROVE`
+  in an external terminal.
+- `templates/docs/MODEL_ROUTING.md` now holds roles and policy only. Initialize checks the installer
+  and freshness instead of asking each repo to review ladders.
+
+---
+
 ## [3.0.0] - 2026-09-11
 
 ### Overview

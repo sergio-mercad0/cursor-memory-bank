@@ -1,47 +1,42 @@
 # Model Routing Guide
 
-**Status:** Single source of truth for model routing. `.cursor/skills/orchestrate-epic/SKILL.md`,
-`.cursor/skills/orchestrate-epic/plan-template.md`, and `.cursor/rules/orchestrator-ready-plans.mdc`
-all point here and must not restate the tables below.
+**Status:** Role definitions and selection policy for this repo. Concrete slugs live in the
+**shared, user-approved table** — not in this file.
 **Audience:** Whoever is driving the next Epic — human or orchestrator.
 
-<!--
-Copy to docs/MODEL_ROUTING.md. The ROLES in §2 are stable. The FAMILY LADDERS and PREFIX PATTERNS
-are examples that reflect one point in time — review them against your editor's current model list
-when you adopt this file, and again whenever the lineup changes. Never add a table of concrete
-model slugs anywhere; that is exactly what this file exists to prevent.
--->
+The live table is injected into every new Cursor chat by a user-level hook from
+`~/.cursor/model-routing/approved.json`. Cloud agents and other machines read the published copy at
+https://github.com/sergio-mercad0/cursor-memory-bank/blob/main/routing/published/approved.json.
+Install and authorize once per machine: `guides/ORCHESTRATION.md` and `routing/README.md` in
+cursor-memory-bank.
+
+Never copy a slug table into this repo. Never resolve by family prefix — that is what hid Grok 4.7
+behind a `cursor-grok-*` rule.
 
 ---
 
 ## 1. Why this file names roles, not models
 
-Model lineups turn over every few weeks. In the project this guide came from, four slugs that were
-valid when the orchestration skill was written were retired within two months — and were still being
-dispatched from plan files long after, because a plan file is durable and a slug is not. A pinned
-slug is a time bomb.
+Model lineups turn over every few weeks. Pinned slugs in plans and skills keep being dispatched after
+they retire. Roles do not retire.
 
-The subagent-dispatch tool accepts **only exact slugs** from an enumerated list — an alias like
-`<vendor>-latest` will not dispatch — and there is no locally cached model list to look one up from.
-The only component that can see the live list is the orchestrating agent itself, in its own tool description.
-
-So routing is expressed as a **role**, which never changes, plus a **family ladder** the orchestrator
-resolves against the live list at dispatch time. Plans name the role. Nothing durable names a version.
+The Task tool still accepts **only exact slugs**. Those slugs come from the shared approved table,
+which you authorize. A new model is never adopted because it appeared in the catalog.
 
 ---
 
 ## 2. The six roles
 
-| Role | Use for | Family ladder (first available wins) — EXAMPLE, review on adoption |
-| --- | --- | --- |
-| `BUILDER` | Stores, hooks, queries, components, tests, wiring — **the default** | Editor-native fast model → editor-pool reasoning model → mid-tier third-party |
-| `ARCHITECT` | Epic planning, architecture, ADR drafting, code review | Editor-pool reasoning model → top-tier third-party → high-tier third-party |
-| `SCRIBE` | Docs, roadmap prose, PR bodies, memory-bank updates | Editor-pool reasoning model → cheapest third-party → editor-native fast model |
-| `DEEP` | Subtle correctness: timing, persistence/rehydration, transactions, schema cascade | Top-tier third-party → its mid-tier sibling → editor-pool reasoning model |
-| `OPERATOR` | Terminal, native builds, devices/emulators, CI debugging | High-tier third-party → editor-pool reasoning model → editor-native fast model |
-| `BULK` | High-volume mechanical passes (renames, token sweeps, scaffolds) | Cheapest third-party → editor-native fast model |
+| Role | Use for |
+| --- | --- |
+| `BUILDER` | Stores, hooks, queries, components, tests, wiring — **the default author** |
+| `ARCHITECT` | Epic planning, architecture, ADR drafting, code review |
+| `SCRIBE` | Docs, roadmap prose, PR bodies, memory-bank updates |
+| `DEEP` | Subtle correctness: timing, persistence/rehydration, transactions, schema cascade. **Writes the edit. Does not compile or flash.** |
+| `OPERATOR` | Terminal, native builds, flash, serial capture, devices/emulators, CI |
+| `BULK` | High-volume mechanical passes (renames, token sweeps, scaffolds) |
 
-`BUILDER` is the default. When a workstream omits `model_role`, infer it from the task type using the "Use for" column.
+`BUILDER` is the default. When a workstream omits `model_role`, infer it from the "Use for" column.
 
 ---
 
@@ -49,43 +44,45 @@ resolves against the live list at dispatch time. Plans name the role. Nothing du
 
 The orchestrator runs this once per dispatch:
 
-1. **Read the live list.** The subagent tool's description enumerates every accepted model slug.
-   That list is authoritative — never a table in a file, including this one.
-2. **Match the role's first family by prefix**, not by exact string. Maintain the prefix table for
-   your editor here (example shape):
-
-   | Family | Prefix pattern (EXAMPLE) |
-   | --- | --- |
-   | Editor-native fast | `<editor>-*` |
-   | Editor-pool reasoning | `<editor>-<vendor>-*` |
-   | Top-tier third-party | `<vendor>-<flagship>-*` |
-   | Mid-tier third-party | `<vendor>-<mid>-*` |
-   | High-tier third-party | `<vendor2>-*-<high-variant>*` |
-   | Cheapest third-party | `<vendor2>-*-<cheap-variant>*` |
-
-3. **Pick the highest version** within that family. Compare the numeric version, not the string
-   (`4.10` beats `4.9`). Tie-break on effort suffix, most capable first (e.g. `-thinking-high` →
-   `-high-fast` → `-high` → `-medium` → bare).
-4. **Family absent → advance the ladder.** If every family in the ladder is missing, fall back to
-   `inherit` and say so explicitly in the dispatch note. Never hard-fail, and never invent a slug.
-5. **Record the resolved slug** alongside the role in `.cursor/active_sprint/TASK_LOG.md`:
+1. Read the shared table from session context (or `~/.cursor/model-routing/approved.json`, else the
+   published copy in cursor-memory-bank). That table is authoritative — not a ladder in this file.
+2. Take the workstream's `model_role` (default `BUILDER`). Use the first slug that appears on the
+   live Task-tool list. If none of the approved slugs for that role are listed, **stop and ask**.
+   Never `inherit`. Never invent a slug.
+3. If the shared table marks the requested slug as superseded, dispatch the replacement. The only
+   exception is a Task prompt containing `[model-override: <reason>]` after the user explicitly
+   asked for that model.
+4. Record the resolved slug in `.cursor/active_sprint/TASK_LOG.md`:
    `[WS <id>] <role> → <resolved slug> — <outcome>`.
 
-Step 5 exists because chat history preserves which model a prompt _requested_ and never which one
-_executed_ — a routing policy with no feedback loop cannot be tuned.
+### Author and gate are two dispatches
+
+The workstream's `model_role` names who **writes or decides**. It does not name who **runs the
+toolchain**. Before every Task call, classify the sub-step:
+
+| Sub-step | Role |
+| --- | --- |
+| Edit source, tests, wiring | workstream `model_role`, else `BUILDER` |
+| Host unit test that finishes in seconds | same author |
+| Native build, flash, serial, emulator, long CI log | a **second** subagent, `OPERATOR` |
+| Unplanned bug the log already explains | fresh `BUILDER` |
+| Unplanned bug that would ship silently | fresh `DEEP`, then a separate `OPERATOR` rebuilds |
+
+Flagship / `DEEP` slugs are illegal for `OPERATOR`, `BULK`, `SCRIBE`, and a first-try `BUILDER`.
 
 ### Legacy pins never fail
 
-Plan files written before this convention may carry `model: <slug>` directly. If that slug is not in
-the live list, **map it to a role and resolve normally** rather than erroring:
+Plan files written before this convention may carry `model: <slug>`. If that slug is not in the live
+list or is superseded, map it to a role and resolve from the shared table rather than erroring.
 
-| Retired slug pattern | Role |
+| Retired slug family | Role |
 | --- | --- |
-| Anything from the top-tier or mid-tier third-party families | `DEEP` |
-| Anything from the cheap third-party family | `SCRIBE` |
+| Flagship / mid-tier third-party (Opus, Fable, Sonnet, …) | `DEEP` |
+| Cheap third-party / terra / luna | `SCRIBE` |
 | Anything else unrecognized | `BUILDER` |
 
-A pinned `model:` that _does_ resolve is still honoured — it is a deliberate override, not a mistake.
+A pinned `model:` that is still approved is honoured — it is a deliberate override, not a mistake.
+Still log the slug that actually ran.
 
 ---
 
@@ -97,21 +94,18 @@ A pinned `model:` that _does_ resolve is still honoured — it is a deliberate o
 
 Two modifiers:
 
-- **Prefer the included-usage pool** when quality is comparable. Editor-pool models typically have
-  generous included usage; third-party models draw down a hard monthly allowance. This is why
-  `ARCHITECT` and `SCRIBE` lead with an editor-pool model rather than a flagship.
-- **Escalate only after a failure.** `BUILDER` → `ARCHITECT` → `DEEP` is roughly a 2x cost jump per
-  rung. Do not pre-emptively skip to the top.
-
-Under a strict red-green test discipline, a gate catches most errors in seconds. Reserve `DEEP` for
-what tests _cannot_ catch: clock drift, state after process death, transaction atomicity, schema cascade.
+- **Prefer the included-usage pool** when quality is comparable.
+- **Escalate only after a failure.** `BUILDER` → `ARCHITECT` → `DEEP`. Do not pre-emptively skip to the top.
 
 ### Never do this
 
-- Never route planning or architecture to `BUILDER` — fast models optimize for speed over exploring alternatives.
-- Never leave a `DEEP`-tier model on boilerplate, doc edits, or roadmap ticks.
-- Never use an "Auto" model setting for orchestration. A failed workstream needs reproducible model identity.
-- Never select a "fast"/priority mode by default for background subagents. It multiplies the token rate for latency nobody is waiting on.
+- Never route planning or architecture to `BUILDER`.
+- Never leave a `DEEP`-tier model on boilerplate, doc edits, roadmap ticks, or a native build / flash.
+- Never pass `inherit` from an orchestrator.
+- Never use Auto for orchestration. A failed workstream needs reproducible model identity.
+- Never select a "fast"/priority **billing** mode by default for background subagents.
+- Never write a family-prefix ladder or a slug table into this repo. Reassess via the
+  `reassess-models` skill; only the user authorizes a new table.
 
 ---
 
@@ -125,31 +119,36 @@ what tests _cannot_ catch: clock drift, state after process death, transaction a
 | "update the roadmap / write the PR body" | `SCRIBE` |
 | "why does state drift after backgrounding / restart?" | `DEEP` |
 | "add a column / change the schema" | `DEEP` |
-| "the build fails with…" | `OPERATOR` |
+| "the build fails with…" (read the log, edit the code) | `BUILDER`, then a separate `OPERATOR` rebuilds |
+| "build / flash / check serial / emulator" | `OPERATOR` |
+| a `DEEP` workstream whose exit gate is a native build | `DEEP` writes; `OPERATOR` builds |
 | "rename this across 40 files" | `BULK` |
 
 ### For the human at the chat model picker
 
-The roles apply to your own chat sessions too:
-
 | Session type | Pick |
 | --- | --- |
-| Plan mode for an Epic | an `ARCHITECT`-tier model — alternatives matter more than speed |
-| Orchestrator chat | a cheap model — the parent only routes gates; subagents carry the roles |
-| One-off deep bug hunt | a `DEEP`-tier model, in a fresh chat, with the lesson recorded at the end |
+| Plan mode for an Epic | an `ARCHITECT`-tier model from the shared table |
+| Orchestrator chat | a cheap approved model — the parent only routes gates |
+| One-off deep bug hunt | a `DEEP`-tier model, in a fresh chat |
 | Doc / roadmap edits | a `SCRIBE`-tier model |
+
+If session context says this chat's model is superseded, switch the picker yourself. A hook cannot.
 
 ---
 
 ## 6. Maintenance
 
-Roles in §2 are version-free and should need no upkeep. The two things that do:
+Roles in §2 should need no upkeep. Concrete slugs are **not** maintained in this file.
 
-- **§3 prefix table** — when a provider introduces a new naming scheme, add the pattern.
-- **§2 ladders and §4 pool membership** — re-check when the editor announces a lineup or pricing change.
+- **Missing or stale table** — session context will say so. Run the `reassess-models` skill. Keep
+  using the last approved table until the user authorizes a replacement in an external terminal
+  (`node routing/approve.mjs`).
+- **New repo** — initializing the memory bank checks that the installer has been run on this
+  machine; it does not copy a slug table into the repo.
 
-Do not reintroduce a slug table anywhere. In the source project one lived in four files and drifted
-silently in all of them.
+Do not reintroduce a slug table anywhere. The previous one lived in four files per repo and drifted
+in all of them, and each repo then lived in its own snapshot of the lineup.
 
 ---
 

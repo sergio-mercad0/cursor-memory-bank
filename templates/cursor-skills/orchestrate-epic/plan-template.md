@@ -23,8 +23,8 @@ gets the user's PR approval, then a subagent performs the build and PR open whil
 `BUILD OK/FAIL` verdict and the PR URL.
 
 **Never write a model version into a plan.** Valid roles: `BUILDER`, `ARCHITECT`, `SCRIBE`, `DEEP`,
-`OPERATOR`, `BULK`. Definitions, family ladders, and the resolution procedure live in
-`docs/MODEL_ROUTING.md` — this file does not restate them.
+`OPERATOR`, `BULK`. Role definitions live in `docs/MODEL_ROUTING.md`; exact slugs live in the shared
+approved table. This file does not restate either.
 
 ## Frontmatter template
 

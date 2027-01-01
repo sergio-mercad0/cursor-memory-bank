@@ -35,15 +35,17 @@ or opens a PR itself** — a fresh subagent performs every piece of work.
 
 ## Model routing
 
-Workstreams carry a **`model_role`**, not a model name. Roles never change; the concrete slug is
-resolved at dispatch time against the live model list in the Task tool description. Never write a
-version number into a plan file or into this skill.
+Workstreams carry a **`model_role`**, not a model name. Roles never change; the concrete slug comes
+from the **shared, user-approved table** injected at session start (and on disk at
+`~/.cursor/model-routing/approved.json`). Never write a version number into a plan file or into this skill.
 
 Roles: `BUILDER` (default), `ARCHITECT`, `SCRIBE`, `DEEP`, `OPERATOR`, `BULK`. When a workstream omits
 `model_role`, infer it from the task type.
 
-Definitions, family ladders, the resolution procedure, and the legacy-pin fallback live in
-`docs/MODEL_ROUTING.md` — the single source of truth. Read it once per orchestration session; do not restate it here.
+Role definitions and the selection rule live in `docs/MODEL_ROUTING.md`. Exact slugs live in the
+shared table — do not restate either here. If session context says the table is missing or stale,
+prompt the user to run `reassess-models`; keep dispatching from the last approved table until they
+authorize a replacement.
 
 Two rules that always apply:
 
@@ -100,8 +102,9 @@ the target phase's workstreams have metadata. Announce which phase and workstrea
 `run_as: parent`, stop at the human gate, present it to the user, and wait for approval; then relay
 that approval and any required context in the dispatch prompt. Apply **Context economy** to all heavy sub-steps.
 
-**Step 3 — Dispatch a fresh subagent** with the workstream's `model_role` resolved to a slug per
-`docs/MODEL_ROUTING.md`, using the dispatch prompt below. One workstream per subagent — never batch
+**Step 3 — Dispatch a fresh subagent** with the workstream's `model_role` resolved to a slug from
+the shared approved table (first listed slug that is on the live Task-tool list), using the dispatch
+prompt below. One workstream per subagent — never batch
 (this is the anti-context-rot guarantee). Run independent same-phase workstreams as parallel Task
 calls only when they share no files and neither consumes the other's output.
 
@@ -191,5 +194,6 @@ orchestrator is fully resumable — exploit that.
 
 - This skill dispatches via the Task tool (`generalPurpose` subagents). It does not create Cursor Automations.
 - Only slugs listed in the Task tool description can be dispatched; chat-only model variants cannot.
-- See `plan-template.md` for the workstream metadata contract, `docs/MODEL_ROUTING.md` for the roles
-  this skill resolves against, and `.cursor/prompts/orchestrate.md` for the prompt that starts an orchestrator chat.
+- See `plan-template.md` for the workstream metadata contract, `docs/MODEL_ROUTING.md` for the roles,
+  the shared approved table for slugs, and `.cursor/prompts/orchestrate.md` for the prompt that starts
+  an orchestrator chat.
